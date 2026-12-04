@@ -4,7 +4,7 @@ const sqlite3 = require('sqlite3').verbose();
 const app = express();
 app.use(express.json());
 
-// Crea el archivo datos.db automáticamente en tu carpeta de VS Code
+// Crea el archivo datos.db y la tabla automáticamente en VS Code
 const db = new sqlite3.Database('./datos.db');
 db.run('CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, texto TEXT)');
 
@@ -28,12 +28,11 @@ app.get('/', (req, res) => {
   `);
 });
 
-// ÚNICO ENDPOINT POST (Con vulnerabilidad SQL Injection para Semgrep)
+// ÚNICO ENDPOINT POST (Reparado con consulta parametrizada)
 app.post('/guardar', (req, res) => {
   const { dato } = req.body;
 
-  // ERROR PARA SEMGREP: Concatenar el dato directo en la consulta SQL
-  db.run(`INSERT INTO mensajes (texto) VALUES ('${dato}')`, (err) => {
+  db.run('INSERT INTO mensajes (texto) VALUES (?)', [dato], (err) => {
     if (err) return res.status(500).json({ mensaje: 'Error al guardar' });
     res.json({ mensaje: 'Guardado en la base de datos' });
   });
