@@ -1,14 +1,15 @@
 const express = require('express');
-const { exec } = require('child_process');
+const { execFile } = require('child_process');
 
 const app = express();
 app.use(express.json());
 
+// Endpoint POST reparado y seguro
 app.post('/ping', (req, res) => {
   const { host } = req.body;
 
-  // ERROR PARA SEMGREP: Concatenar entrada del usuario directo en exec()
-  exec(`ping -n 1 ${host}`, (error, stdout, stderr) => {
+  // SOLUCIÓN: Usar execFile con los argumentos separados en un array
+  execFile('ping', ['-n', '1', String(host)], (error, stdout, stderr) => {
     if (error) {
       return res.status(500).json({ error: stderr });
     }
